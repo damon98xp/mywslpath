@@ -37,14 +37,17 @@ fn convert_path(path: &str) -> Result<String, &'static str> {
 fn main() -> ExitCode {
     let args: Vec<String> = env::args().skip(1).collect();
 
-    if args.is_empty() {
-        eprintln!("Usage: mywslpath <windows-path> [windows-path ...]");
+    // Filter out recognized flags (-a, -u are compatible with wslpath)
+    let paths: Vec<&String> = args.iter().filter(|a| !matches!(a.as_str(), "-a" | "-u")).collect();
+
+    if paths.is_empty() {
+        eprintln!("Usage: mywslpath [-a] [-u] <windows-path> [windows-path ...]");
         return ExitCode::from(1);
     }
 
     let mut had_error = false;
 
-    for arg in &args {
+    for arg in &paths {
         match convert_path(arg) {
             Ok(wsl_path) => println!("{}", wsl_path),
             Err(e) => {
