@@ -1,0 +1,11 @@
+[package]
+name = "mywslpath"
+version = "0.1.0"
+edition = "2024"
+description = "Translate Windows paths to WSL paths, supporting multiple inputs"
+
+[dependencies]
+
+[profile.release]
+strip = true
+lto = true
