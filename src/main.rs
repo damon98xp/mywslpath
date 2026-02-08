@@ -1,4 +1,5 @@
 use std::env;
+use std::io::{self, Write};
 use std::process::ExitCode;
 
 fn convert_path(path: &str) -> Result<String, &'static str> {
@@ -46,10 +47,16 @@ fn main() -> ExitCode {
     }
 
     let mut had_error = false;
+    let stdout = io::stdout();
+    let mut out = stdout.lock();
 
     for arg in &paths {
         match convert_path(arg) {
-            Ok(wsl_path) => println!("{}", wsl_path),
+            Ok(wsl_path) => {
+                if writeln!(out, "{}", wsl_path).is_err() {
+                    return ExitCode::SUCCESS; // broken pipe — exit silently
+                }
+            }
             Err(e) => {
                 eprintln!("mywslpath: {}: {}", arg, e);
                 had_error = true;
